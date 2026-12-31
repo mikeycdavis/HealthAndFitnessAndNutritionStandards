@@ -9,7 +9,7 @@
 import path from "node:path";
 import process from "node:process";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { accepts, EXIT_TO_STATUS } from "./gate.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -31,7 +31,10 @@ function main(argv) {
     return 2;
   }
   const r = spawnSync(process.execPath, [path.join(HERE, "standards.mjs"), "maintain", path.join(HERE, "..")], { stdio: "inherit" });
+  if (r.status === null) process.stderr.write(`run-gate: evaluator did not run (${r.error?.message ?? `signal ${r.signal}`})\n`);
   return gateExit(profile, r.status);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exit(main(process.argv));
+// Run when invoked as this script. Matching on the file name, not a realpath comparison, so a symlinked or
+// 8.3-named checkout cannot make the entry guard false and let the stage exit 0 without evaluating.
+if (path.basename(process.argv[1] ?? "") === "run-gate.mjs") process.exit(main(process.argv));
