@@ -36,6 +36,13 @@ test("expected verdicts: only COMPLIANT passes the release gate; every other eva
   assert.equal(gateExit("release", null), 2, "an evaluator that did not run is an invocation error, never a pass");
 });
 
+test("a set that distinguishes COMPLIANT from COMPLIANT_WITH_EXCEPTIONS cannot be satisfied by a bare exit 0", async () => {
+  const { gateExit } = await import("../scripts/run-gate.mjs");
+  const narrowed = { development: ["COMPLIANT", "COMPLIANT_WITH_EXCEPTIONS", "NOT_EVALUATED"], release: ["COMPLIANT"] };
+  assert.equal(gateExit("release", 0, narrowed), 2, "ambiguous exit 0 is refused, as scripts/gate.mjs refuses it");
+  assert.equal(gateExit("development", 0, narrowed), 0, "a set that lists both is unambiguous");
+});
+
 test("real path: the gate runs the pack's own maintain and accepts this repository", () => {
   const r = spawnSync(process.execPath, ["scripts/run-gate.mjs", "release"], { cwd: REPO, encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);

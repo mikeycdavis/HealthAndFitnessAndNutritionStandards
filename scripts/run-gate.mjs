@@ -10,16 +10,22 @@ import path from "node:path";
 import process from "node:process";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { accepts, EXIT_TO_STATUS } from "./gate.mjs";
+import { accepts, EXIT_TO_STATUS, loadAcceptanceSets } from "./gate.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROFILES = ["development", "release"];
 
 /** Pure. null (spawn failure or signal) is never a verdict; unknown exits are NOT_A_VERDICT. */
-export function gateExit(profile, evaluatorExit) {
+export function gateExit(profile, evaluatorExit, sets = loadAcceptanceSets()) {
   if (!PROFILES.includes(profile) || evaluatorExit === null || evaluatorExit === undefined) return 2;
+  // Exit 0 is ambiguous (COMPLIANT vs COMPLIANT_WITH_EXCEPTIONS). Same refusal as scripts/gate.mjs: if the set
+  // distinguishes the two, a bare exit code cannot be accepted.
+  if (evaluatorExit === 0 && Object.hasOwn(sets, profile) && sets[profile].includes("COMPLIANT") !== sets[profile].includes("COMPLIANT_WITH_EXCEPTIONS")) {
+    process.stderr.write(`run-gate: exit 0 is ambiguous for profile '${profile}' (its set distinguishes COMPLIANT from COMPLIANT_WITH_EXCEPTIONS)\n`);
+    return 2;
+  }
   const status = EXIT_TO_STATUS[evaluatorExit] ?? "NOT_A_VERDICT";
-  const ok = accepts(profile, status);
+  const ok = accepts(profile, status, sets);
   process.stdout.write(`${profile} gate: ${status} ${ok ? "accepted" : "rejected"}\n`);
   return ok ? 0 : 1;
 }
