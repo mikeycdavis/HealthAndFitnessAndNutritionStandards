@@ -26,7 +26,7 @@ export function gateExit(profile, evaluatorExit, sets = loadAcceptanceSets()) {
   }
   const status = EXIT_TO_STATUS[evaluatorExit] ?? "NOT_A_VERDICT";
   const ok = accepts(profile, status, sets);
-  process.stdout.write(`${profile} gate: ${status} ${ok ? "accepted" : "rejected"}\n`);
+  process.stdout.write(`${profile} gate: ${status} ${ok ? "accepted" : "rejected"} (working-tree self-maintenance evaluation; release identity is not established by this stage)\n`);
   return ok ? 0 : 1;
 }
 
