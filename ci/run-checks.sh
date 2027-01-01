@@ -68,6 +68,7 @@ STAGES=(
   "tests|npm test|Tests"
   "audit|npm run audit|Audit this repository (evidence, not a verdict)"
   "maintain|npm run maintain|Evaluate this repository against its own standards (the gate)"
+  "gate|npm run gate|Apply the release acceptance set to that evaluation (FE-12: NOT_EVALUATED is not accepted)"
 )
 
 if [ "${1:-}" = "--list" ]; then

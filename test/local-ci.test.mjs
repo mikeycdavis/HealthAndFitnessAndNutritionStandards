@@ -44,7 +44,7 @@ test("every stage in the pipeline is an npm script that exists", async () => {
   const pkg = JSON.parse(await read("package.json"));
 
   const stages = [...pipeline.matchAll(/^ {2}"([a-z-]+)\|([^|]+)\|/gm)].map(([, name, command]) => ({ name, command }));
-  assert.equal(stages.length, 8, "the eight stages the GitHub workflow used to enumerate");
+  assert.equal(stages.length, 9, "the eight stages the GitHub workflow used to enumerate, plus the FE-12 acceptance gate (ST-17)");
 
   for (const { name, command } of stages) {
     const script = command === "npm test" ? "test" : command.replace(/^npm run /, "");
@@ -53,8 +53,8 @@ test("every stage in the pipeline is an npm script that exists", async () => {
 
   assert.deepEqual(
     stages.map((s) => s.name),
-    ["inventory", "rules", "fidelity", "policy", "diagrams", "tests", "audit", "maintain"],
-    "guards, then tests, then evidence, then the gate",
+    ["inventory", "rules", "fidelity", "policy", "diagrams", "tests", "audit", "maintain", "gate"],
+    "guards, then tests, then evidence, then the evaluation, then its acceptance gate",
   );
 });
 
@@ -83,7 +83,7 @@ test("--list reports exactly the stages the pipeline defines", () => {
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(
     r.stdout.trim().split(/\r?\n/),
-    ["inventory", "rules", "fidelity", "policy", "diagrams", "tests", "audit", "maintain"],
+    ["inventory", "rules", "fidelity", "policy", "diagrams", "tests", "audit", "maintain", "gate"],
   );
 });
 
